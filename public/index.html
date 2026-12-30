@@ -23,9 +23,11 @@
 <form id="login">
 <label for="password">Пароль от письма</label>
 <input id="password" type="password" required autocomplete="current-password" maxlength="256" placeholder="Твой пароль">
-<label class="consent"><input type="checkbox" id="share"><span>Поделиться со мной историей прохождения</span></label>
-<p class="detail">Если согласишься, я увижу время действий, открытые записки, избранное, результаты игры, выбранные варианты ответов, их изменения и повторы финала. Твой собственный текст и голос не отправляются.</p>
-<p class="detail">Без галочки доступен весь подарок. Отключить отправку можно внизу страницы.</p>
+<label class="consent"><input type="checkbox" id="share" aria-describedby="scope"><span>Показывать автору мои ответы и действия</span></label>
+<p class="detail" id="scope">В том числе изменения ответов и повторы финала. Это по желанию.</p>
+<details class="detail"><summary>Что именно будет видно?</summary>
+<p>Я увижу время действий, открытые записки, избранное, результаты игры и выбранные варианты ответов. Твой текст и голос останутся у тебя.</p>
+<p>Без галочки доступен весь подарок. Отключить отправку можно внизу страницы.</p></details>
 <button class="primary" type="submit">Открыть письмо <span aria-hidden="true">→</span></button>
 <p role="status" id="message"></p></form>
 </main></body></html>

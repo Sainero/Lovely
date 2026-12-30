@@ -35,7 +35,7 @@ export function setupJournal() {
     status.textContent='Не удалось выйти. Проверь интернет и повтори.';
   });
   if(!consent || !crypto.randomUUID){stop();return noop}
-  status.textContent='Делюсь историей с автором';
+  status.textContent='Автор видит ответы и действия';
   const visit=crypto.randomUUID();
   async function flush(){
     if(!consent||busy||!queue.length)return;
