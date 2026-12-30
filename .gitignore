@@ -1,0 +1,10 @@
+/.env*
+/.vercel/
+/node_modules/
+/*.html
+/*.zip
+/*.log
+/*.jsonl
+/.local/
+/private/*
+!/private/gift.bin

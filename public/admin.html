@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Журнал прохождений</title>
+<link rel="stylesheet" href="/base.css"><script type="module" src="/admin.js"></script>
+</head><body class="gate">
+<main id="auth" class="paper">
+<div class="eyebrow">Для автора</div><h1>Журнал</h1>
+<form id="login">
+<label for="password">Пароль администратора</label>
+<input id="password" type="password" autocomplete="current-password" required maxlength="256">
+<button class="primary">Войти →</button><p role="status" id="message"></p>
+</form></main>
+<main id="board" hidden>
+<header><div><div class="eyebrow">Личный кабинет</div><h1>История прохождений</h1></div>
+<div class="actions"><button id="refresh">Обновить</button><button id="logout">Выйти</button></div></header>
+<p id="info" role="status"></p>
+<section class="stats" id="stats" aria-label="Итого по загруженным событиям"></section>
+<div class="filters">
+<label>Посещение<select id="visit"><option value="">Все посещения</option></select></label>
+<label>События<select id="filter">
+<option value="">Все действия</option><option value="conversation">Разговор и финал</option><option value="letters">Записки и письма</option><option value="games">Игра и билеты</option>
+</select></label>
+<button id="older" hidden>Ещё 500 событий</button></div>
+<div class="columns">
+<section><h2>Хронология</h2><p class="caption">Новые события сверху. Время твоего устройства.</p>
+<div id="timeline"></div></section>
+<aside><h2>Выбор по шагам</h2><p class="caption">В порядке выбора, включая повторные попытки.</p><div id="steps"></div></aside>
+</div></main></body></html>

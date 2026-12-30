@@ -1,0 +1,11 @@
+{
+  "name": "lovely",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "pack:gift": "node tools/pack.js",
+    "dev": "node --import ./tools/env.js tools/dev.js",
+    "test": "node --import ./tools/env.js --test tests/*.test.js"
+  }
+}

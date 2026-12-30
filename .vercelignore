@@ -1,0 +1,9 @@
+*.log
+.env*
+/50*.html
+tests/
+tools/
+.local/
+*.jsonl
+*.sql
+README.md
