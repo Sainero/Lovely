@@ -1,29 +1,95 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Журнал прохождений</title>
-<link rel="stylesheet" href="/base.css"><script type="module" src="/admin.js"></script>
-</head><body class="gate">
-<main id="auth" class="paper">
-<div class="eyebrow">Для автора</div><h1>Журнал</h1>
-<form id="login">
-<label for="password">Пароль администратора</label>
-<input id="password" type="password" autocomplete="current-password" required maxlength="256">
-<button class="primary">Войти →</button><p role="status" id="message"></p>
-</form></main>
-<main id="board" hidden>
-<header><div><div class="eyebrow">Личный кабинет</div><h1>История прохождений</h1></div>
-<div class="actions"><button id="refresh">Обновить</button><button id="logout">Выйти</button></div></header>
-<p id="info" role="status"></p>
-<section class="stats" id="stats" aria-label="Итого по загруженным событиям"></section>
-<div class="filters">
-<label>Посещение<select id="visit"><option value="">Все посещения</option></select></label>
-<label>События<select id="filter">
-<option value="">Все действия</option><option value="conversation">Разговор и финал</option><option value="letters">Записки и письма</option><option value="games">Игра и билеты</option>
-</select></label>
-<button id="older" hidden>Ещё 500 событий</button></div>
-<div class="columns">
-<section><h2>Хронология</h2><p class="caption">Новые события сверху. Время твоего устройства.</p>
-<div id="timeline"></div></section>
-<aside><h2>Выбор по шагам</h2><p class="caption">В порядке выбора, включая повторные попытки.</p><div id="steps"></div></aside>
-</div></main></body></html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffafa">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Журнал прохождений · Зимняя почта</title>
+  <link rel="icon" href="/stamp.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <div id="loading" role="status">Открываю журнал…</div>
+  <main id="board" hidden>
+    <header>
+      <div class="wrap bar">
+        <div class="brand"><i data-icon="post"></i>Зимняя почта</div>
+        <span class="byline">Кабинет автора</span>
+        <div class="tools">
+          <span id="info" title="Автоматическое обновление каждые 15 секунд"></span>
+          <button id="refresh" title="Обновить журнал" aria-label="Обновить журнал"><i data-icon="refresh"></i></button>
+          <button id="logout" title="Выйти" aria-label="Выйти"><i data-icon="logout"></i><span>Выйти</span></button>
+        </div>
+      </div>
+    </header>
+    <div class="wrap body">
+      <div class="title-row">
+        <h1>Журнал прохождений</h1>
+        <label class="picker sessions"><i data-icon="calendar"></i>
+          <select id="visit" aria-label="Посещение"><option value="">Все посещения</option></select>
+          <i data-icon="down"></i>
+        </label>
+      </div>
+      <div id="warning" role="alert" hidden></div>
+      <div id="partial" hidden>Показаны только загруженные события. <button id="older">Загрузить ещё</button></div>
+      <section id="summary" class="card" aria-label="Сводка">
+        <div class="hero">
+          <div class="eyebrow"><i data-icon="heart"></i><span id="headline"></span></div>
+          <h2 id="decision"></h2>
+          <p id="previous"></p>
+        </div>
+        <div id="stats"></div>
+      </section>
+      <nav aria-label="Разделы журнала">
+        <a href="#answers">Ответы</a><a href="#ending">Финал</a><a href="#notes">Записки</a><a href="#events">События</a>
+      </nav>
+      <div class="columns">
+        <div class="left">
+          <section class="card" id="answers">
+            <div class="panel-title"><i data-icon="bubble"></i><h2>Ответы</h2><span class="pill" id="progress"></span></div>
+            <div id="steps"></div>
+          </section>
+          <section class="card" id="ending">
+            <div class="panel-title"><i data-icon="film"></i><h2>Финал и игра</h2></div>
+            <div id="results"></div>
+          </section>
+          <section class="card" id="notes">
+            <div class="panel-title"><i data-icon="mail"></i><h2>Записки</h2><span class="pill" id="opened"></span></div>
+            <div class="note-legend"><span>Открывали</span><span>Несколько раз</span><span>В избранном</span></div>
+            <div id="map"></div>
+            <p id="note-info" role="status">Нажми на номер, чтобы увидеть подробности.</p>
+          </section>
+        </div>
+        <section class="card" id="events">
+          <div class="panel-title"><i data-icon="clock"></i><h2>Хронология</h2><span class="pill" id="count"></span></div>
+          <div class="filters">
+            <label class="search"><i data-icon="search"></i><input id="query" type="search" aria-label="Поиск по событиям" placeholder="Поиск" maxlength="128" autocomplete="off"></label>
+            <label class="picker">
+              <select id="filter" aria-label="Тип событий">
+                <option value="">Все события</option>
+                <option value="conversation">Разговор и финал</option>
+                <option value="answers">Ответы</option>
+                <option value="movies">Ролики</option>
+                <option value="letters">Записки и письма</option>
+                <option value="games">Игра и билеты</option>
+                <option value="general">Прочее</option>
+              </select>
+              <i data-icon="down"></i>
+            </label>
+            <button id="order" aria-label="Сначала новые" title="Сначала новые"><i data-icon="sort"></i></button>
+          </div>
+          <div id="stream" tabindex="0" role="region" aria-label="Список событий">
+            <div id="timeline"></div>
+            <button id="more" hidden>Показать ещё</button>
+          </div>
+        </section>
+      </div>
+      <footer><span id="timezone"></span><span>Обновление каждые 15 секунд</span></footer>
+    </div>
+  </main>
+  <noscript>Для просмотра журнала включи JavaScript.</noscript>
+</body>
+</html>

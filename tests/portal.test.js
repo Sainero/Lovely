@@ -27,7 +27,7 @@ function post(op,data={},cookie=''){
   return fetch(base+op,{method:'POST',headers:{cookie,'content-type':'application/json','x-lovely':'1'},body:JSON.stringify(data)});
 }
 function cookie(response){
-  const value=response.headers.get('set-cookie');
+  const value=response.headers.getSetCookie()[0];
   assert.match(value,/HttpOnly; SameSite=Strict; .*Secure/);
   return value.split(';')[0];
 }
@@ -89,16 +89,33 @@ test('Согласие, запись, чтение истории и отклю�
     const batch=[sample()];
     const off=cookie(await post('guest',{password:env.GIFT_PASSWORD}));
     assert.equal((await post('events',{batch,consent:'off'},off)).status,403);
-    const on=await post('guest',{password:env.GIFT_PASSWORD,share:true});
+    const on=await post('login',{password:env.GIFT_PASSWORD,share:true});
     const session=cookie(on);
     const {consent}=await on.json();
     assert.equal((await post('events',{batch,consent:'off'},session)).status,403);
     assert.equal((await post('events',{batch,consent},session)).status,200);
     const stopped=cookie(await post('stop',{},session));
     assert.equal((await post('events',{batch,consent},stopped)).status,403);
-    const admin=cookie(await post('admin',{password:env.ADMIN_PASSWORD}));
+    const adminLogin=await post('login',{password:env.ADMIN_PASSWORD,share:true});
+    assert.deepEqual(await adminLogin.json(),{role:'admin',consent:'off'});
+    const admin=cookie(adminLogin);
     const report=await (await post('history',{},admin)).json();
     assert.equal(report.rows.length,1);
     assert.equal(report.rows[0].id,batch[0].id);
+    assert.equal((await post('history',{before:{id:batch[0].id,seq:1,received_at:'invalid'}},admin)).status,400);
+    assert.equal((await post('history',{before:{id:batch[0].id,seq:1,received_at:'2026-01-02T03:04:05.123456+00:00'}},admin)).status,200);
   }finally{globalThis.fetch=original}
+});
+test('Один вход для обеих ролей. Предыдущий сеанс другой роли завершается',async()=>{
+  assert.equal((await post('login',{password:'wrong',role:'admin'})).status,401);
+  const owner=await post('login',{password:env.ADMIN_PASSWORD,share:true});
+  assert.deepEqual(await owner.json(),{role:'admin',consent:'off'});
+  const author=cookie(owner);
+  assert.match(owner.headers.getSetCookie()[1],/^__Host-lovely_guest=; .*Max-Age=0/);
+  const guest=await post('login',{password:env.GIFT_PASSWORD,role:'admin'},author);
+  assert.deepEqual(await guest.json(),{role:'guest',consent:'off'});
+  assert.match(guest.headers.getSetCookie()[1],/^__Host-lovely_admin=; .*Max-Age=0/);
+  assert.equal((await post('history',{},cookie(guest))).status,401);
+  assert.equal((await post('admin',{password:env.GIFT_PASSWORD})).status,401);
+  assert.equal((await post('guest',{password:env.ADMIN_PASSWORD})).status,401);
 });

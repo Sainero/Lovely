@@ -42,9 +42,29 @@ export async function insert(rows) {
   if(!local()) return database('on_conflict=id',rows);
   await appendFile('events.jsonl',rows.map(r=>JSON.stringify({...r,received_at:new Date().toISOString()})+'\n').join(''));
 }
-export async function history(offset) {
-  if(!local()) return database('select=*&order=received_at.desc,seq.desc,id.desc&limit=500&offset='+offset);
+// The cursor follows the database's exact order, including ties within one batch.
+// Preserve the original microseconds instead of passing the timestamp through Date.
+export function validCursor(value) {
+  return value && typeof value.id==='string' && uuid.test(value.id) &&
+    within(value.seq,1,1000000) && typeof value.received_at==='string' &&
+    /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/.test(value.received_at) &&
+    Number.isFinite(Date.parse(value.received_at));
+}
+export async function history(offset, before) {
+  if(!local()) {
+    const query=new URLSearchParams({select:'id,visit,seq,happened_at,received_at,kind,a,b',order:'received_at.desc,seq.desc,id.desc',limit:'500'});
+    if(before){
+      const {received_at:t,seq:s,id}=before;
+      query.set('or',`(received_at.lt.${t},and(received_at.eq.${t},seq.lt.${s}),and(received_at.eq.${t},seq.eq.${s},id.lt.${id}))`);
+    }else query.set('offset',String(offset));
+    return database(query.toString());
+  }
   const raw=await readFile('events.jsonl','utf8').catch(e=>{if(e.code==='ENOENT') return '';throw e});
   const all=raw.trim().split('\n').filter(Boolean).map(s=>JSON.parse(s));
-  return [...new Map(all.map(r=>[r.id,r])).values()].reverse().slice(offset,offset+500);
+  const sorted=[...new Map(all.map(r=>[r.id,r])).values()].reverse();
+  if(before){
+    const i=sorted.findIndex(r=>r.id===before.id);
+    if(i>=0)offset=i+1;
+  }
+  return sorted.slice(offset,offset+500);
 }

@@ -1,6 +1,6 @@
 import { createHash, createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 import { unpack, labels } from '../server/gift.js';
-import { available, local, validate, insert, history } from '../server/store.js';
+import { available, local, validate, insert, history, validCursor } from '../server/store.js';
 
 const digest = s=>createHash('sha256').update(s).digest();
 const equals = (a,b)=>typeof a==='string' && typeof b==='string' && timingSafeEqual(digest(a),digest(b));
@@ -20,7 +20,8 @@ function cookie(res,admin,consent){
   const ttl=admin?14400:86400;
   const msg=(Date.now()+ttl*1000)+'.'+consent;
   const token=consent?msg+'.'+sign(admin,msg):'';
-  res.setHeader('Set-Cookie',name(admin)+'='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+(consent?ttl:0)+(local()?'':'; Secure'));
+  const line=name(admin)+'='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+(consent?ttl:0)+(local()?'':'; Secure');
+  res.setHeader('Set-Cookie',[...(res.getHeader('Set-Cookie')||[]),line]);
 }
 const attempts=new Map();
 async function bodyOf(req){
@@ -62,21 +63,25 @@ export default async function handler(req,res) {
     let data;
     try{data=await bodyOf(req)}catch{return json(400)}
     if(!data || typeof data!=='object')return json(400);
-    if(op==='guest'||op==='admin'){
+    if(op==='login'||op==='guest'||op==='admin'){
       const ip=req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown';
-      const key=String(ip)+'/'+op;
+      const key=String(ip);
       const now=Date.now();
       if(attempts.size>2000)attempts.clear();
       const last=attempts.get(key);
       if(last?.until>now && last.count>=10)return json(429);
-      if(!equals(data.password,password(admin))){
+      // Check both secrets on the server. Older login forms remain role-specific.
+      const isAdmin=equals(data.password,password(true)) && op!=='guest';
+      const isGuest=equals(data.password,password(false)) && op!=='admin';
+      if(!isAdmin&&!isGuest){
         attempts.set(key,last?.until>now?{...last,count:last.count+1}:{until:now+60000,count:1});
         return json(401);
       }
       attempts.delete(key);
-      const consent=!admin && available() && data.share===true ?randomUUID():'off';
-      cookie(res,admin,consent);
-      return json(200,{consent});
+      const consent=isGuest && available() && data.share===true ?randomUUID():'off';
+      cookie(res,isAdmin,consent);
+      cookie(res,!isAdmin,null);
+      return json(200,{role:isAdmin?'admin':'guest',consent});
     }
     const token=session(req,admin);
     if(!token)return json(401);
@@ -86,7 +91,8 @@ export default async function handler(req,res) {
       if(!available())return json(200,{storage:'none',rows:[]});
       const offset=data.offset??0;
       if(!Number.isSafeInteger(offset)||offset<0||offset>1000000)return json(400);
-      return json(200,{storage:local()?'local':'Supabase',catalog:labels(),rows:await history(offset)});
+      if(data.before!=null && !validCursor(data.before))return json(400);
+      return json(200,{storage:local()?'local':'Supabase',catalog:labels(),rows:await history(offset,data.before)});
     }
     if(op==='events'){
       if(!available() || token==='off' || !equals(data.consent,token)) return json(403);

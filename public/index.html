@@ -1,33 +1,75 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fcf6ef"><title>Письмо для тебя</title>
-<link rel="stylesheet" href="/base.css"><script type="module" src="/login.js"></script>
-</head><body class="gate">
-<main class="paper">
-<svg class="post" viewBox="0 0 220 124" aria-hidden="true" fill="none">
-<g stroke="#b37a61" stroke-width="1.3" stroke-linecap="round">
-<path d="M37 67Q21 59 7 70M35 74Q23 67 11 76M175 49Q189 58 207 46M178 57Q193 67 212 51"/>
-<g transform="rotate(-7 105 63)">
-<path d="M51 47L102 9Q108 4 114 9L165 47V106H51Z" fill="#e1ae85"/>
-<rect x="61" y="22" width="93" height="73" rx="3" fill="#fffdf7"/>
-<path d="M80 36H135M77 43H137M78 50H116" opacity=".6"/>
-<path d="M51 47L109 82 165 47V106H51Z" fill="#f3cfab"/>
-<path d="M51 106L104 69Q108 66 112 69L165 106Z" fill="#f6dbbd"/>
-<circle cx="108" cy="74" r="13" fill="#973f38" stroke="#903b32"/>
-<path d="M108 81Q95 71 103 69Q106 68 108 72Q111 66 115 70Q118 73 108 81" fill="#ffdfb4" stroke="none"/>
-</g><path d="M36 29Q44 28 44 18Q44 28 52 29Q44 30 44 40Q44 30 36 29M175 89Q183 88 183 78Q183 88 192 89Q183 90 183 100Q183 90 175 89"/>
-</g></svg>
-<h1>Это тебе</h1>
-<p class="intro">Введи пароль, который я прислал вместе со ссылкой.</p>
-<form id="login">
-<label for="password">Пароль от письма</label>
-<input id="password" type="password" required autocomplete="current-password" maxlength="256" placeholder="Твой пароль">
-<label class="consent"><input type="checkbox" id="share" aria-describedby="scope"><span>Показывать автору мои ответы и действия</span></label>
-<p class="detail" id="scope">В том числе изменения ответов и повторы финала. Это по желанию.</p>
-<details class="detail"><summary>Что именно будет видно?</summary>
-<p>Я увижу время действий, открытые записки, избранное, результаты игры и выбранные варианты ответов. Твой текст и голос останутся у тебя.</p>
-<p>Без галочки доступен весь подарок. Отключить отправку можно внизу страницы.</p></details>
-<button class="primary" type="submit">Открыть письмо <span aria-hidden="true">→</span></button>
-<p role="status" id="message"></p></form>
-</main></body></html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff9f5">
+  <title>Письмо для тебя</title>
+  <link rel="icon" type="image/svg+xml" href="/stamp.svg">
+  <link rel="preload" href="/caveat.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="/manrope-var.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/letter.css">
+  <script type="module" src="/login.js"></script>
+</head>
+<body>
+  <main class="letter">
+    <div class="picture" aria-hidden="true">
+      <img src="/winter.webp" width="1536" height="1024" fetchpriority="high" alt="">
+      <div class="snow"></div>
+    </div>
+    <section class="paper" aria-labelledby="title">
+      <div class="inside">
+        <header>
+          <div class="post">
+            <svg width="26" height="23" viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="28" height="19" rx="3"/><path d="M3 6l13 10L29 6M3 22l9-9m8 0 9 9"/>
+              <path d="M16 20C7 14 12 9 16 13C20 9 25 14 16 20Z" fill="currentColor" stroke="#fffaf5"/>
+            </svg>
+            Зимняя почта
+          </div>
+          <svg class="seal" viewBox="0 0 150 100" fill="none" aria-hidden="true">
+            <g transform="rotate(10 104 50)">
+              <rect x="70" y="9" width="68" height="82" fill="#fff5e9" stroke="#ffe9d6" stroke-width="4" stroke-dasharray="4.3 2.5"/>
+              <rect x="75" y="14" width="58" height="72" fill="#f3c7c9"/>
+              <rect x="78" y="17" width="52" height="66" stroke="#fff1d8"/>
+              <path d="M104 68C99 61 85 54 86 43C87 31 100 32 104 41C112 27 125 35 122 45C120 55 110 61 104 68Z" fill="#bb4763"/>
+              <path d="M90 44Q91 37 97 38M93 70h22m-27 4h32" stroke="#fff5d8" stroke-linecap="round" stroke-width="1.7"/>
+              <path d="M104 20l1.5 6 4.5 1-4.5 1-1.5 6-1.5-6-4.5-1 4.5-1Z" fill="#fff5d8"/>
+            </g>
+            <g stroke="#795068" opacity=".53" stroke-width="1.5" stroke-linecap="round">
+              <circle cx="65" cy="58" r="29"/><circle cx="65" cy="58" r="24"/>
+              <path d="M5 42Q17 36 28 41T48 42M4 50Q17 44 28 49T48 50M3 58Q17 52 28 57T48 58M2 66Q17 60 28 65T48 66"/>
+              <path d="M65 44v28M53 51l24 14M53 65l24-14M61 46l4 4 4-4M61 70l4-4 4 4M53 56l5-2-1-5M77 60l-5 2 1 5M53 60l5 2-1 5M77 56l-5-2 1-5"/>
+            </g>
+          </svg>
+        </header>
+        <h1 id="title">Письмо <span>для тебя<svg aria-hidden="true" viewBox="0 0 207 22" fill="none">
+          <path d="M4 17Q90 -2 199 10Q115 5 41 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg></span></h1>
+        <p class="intro">Введи пароль, который я прислал<br class="optional"> вместе со ссылкой.</p>
+        <form id="login" method="post">
+          <label for="password" class="field-name">Пароль</label>
+          <div class="field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
+            <input id="password" type="password" required autocomplete="current-password" maxlength="256" placeholder="Твой пароль" aria-describedby="message" autocapitalize="off" spellcheck="false">
+            <button type="button" id="reveal" aria-label="Показать пароль" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg>
+            </button>
+          </div>
+          <p role="alert" id="message"></p>
+          <label class="consent"><input type="checkbox" id="share" autocomplete="off" aria-describedby="scope"><span>Показывать автору мои ответы и действия</span></label>
+          <p id="scope">Включая изменения ответов и повторы финала. Это по желанию.</p>
+          <details><summary>Что именно будет видно?</summary>
+            <p>Я увижу время действий, открытые записки, избранное, результаты игры и выбранные варианты ответов. Твой текст и голос останутся у тебя.</p>
+            <p>Без галочки доступен весь подарок. Отключить отправку можно внизу страницы.</p>
+          </details>
+          <button type="submit" class="primary">
+            <span>Открыть письмо</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+</body></html>
